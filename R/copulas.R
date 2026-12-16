@@ -202,3 +202,59 @@ simulate_fit <- function(n, fit) {
   simulate_copula(n, fit$family, rho = fit$rho, theta = fit$theta,
                   nu = if (is.finite(fit$nu)) fit$nu else 8)
 }
+
+# ---- CDFs and conditional exceedance ---------------------------------------
+# Scalar CDF C(u, v) per family, plus the independence and comonotonicity
+# bounds. Gaussian/Student-t CDFs are one-dimensional integrals of the
+# conditional CDF against the first margin; Archimedean CDFs are closed
+# form. Conditional exceedance P(V <= q | U <= q) = C(q, q) / q is the
+# joint-crash quantity reported in the case studies: under independence
+# it equals q, under comonotonicity it equals 1.
+
+copula_cdf <- function(u, v, family, rho = NULL, theta = NULL, nu = 8) {
+  stopifnot(length(u) == 1L, length(v) == 1L, u > 0, u < 1, v > 0, v < 1)
+  switch(family,
+    independence = u * v,
+    comonotonic = min(u, v),
+    gaussian = {
+      z1 <- qnorm(u); z2 <- qnorm(v)
+      integrate(function(t) dnorm(t) *
+                  pnorm((z2 - rho * t) / sqrt(1 - rho^2)),
+                lower = -Inf, upper = z1, rel.tol = 1e-10)$value
+    },
+    student_t = {
+      x1 <- qt(u, df = nu); x2 <- qt(v, df = nu)
+      # X2 | X1 = t is Student-t(nu + 1), location rho * t, scale
+      # sqrt((1 - rho^2) (nu + t^2) / (nu + 1)).
+      integrate(function(t) dt(t, df = nu) *
+                  pt((x2 - rho * t) /
+                       sqrt((1 - rho^2) * (nu + t^2) / (nu + 1)),
+                     df = nu + 1),
+                lower = -Inf, upper = x1, rel.tol = 1e-10)$value
+    },
+    clayton = (u^(-theta) + v^(-theta) - 1)^(-1 / theta),
+    gumbel = exp(-((-log(u))^theta + (-log(v))^theta)^(1 / theta)),
+    frank = -log1p((exp(-theta * u) - 1) * (exp(-theta * v) - 1) /
+                     (exp(-theta) - 1)) / theta,
+    stop("unknown copula family: ", family)
+  )
+}
+
+#' P(V <= q | U <= q) under a copula family
+conditional_exceedance <- function(q, family, rho = NULL, theta = NULL,
+                                   nu = 8) {
+  copula_cdf(q, q, family, rho = rho, theta = theta, nu = nu) / q
+}
+
+#' P(V > q | U > q) under a copula family
+conditional_exceedance_upper <- function(q, family, rho = NULL,
+                                         theta = NULL, nu = 8) {
+  (1 - 2 * q + copula_cdf(q, q, family, rho = rho, theta = theta,
+                          nu = nu)) / (1 - q)
+}
+
+#' Conditional exceedance under a fit object from fit_copula()
+conditional_exceedance_fit <- function(q, fit) {
+  conditional_exceedance(q, fit$family, rho = fit$rho, theta = fit$theta,
+                         nu = if (is.finite(fit$nu)) fit$nu else 8)
+}
