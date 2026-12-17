@@ -170,7 +170,7 @@ simulate_copula <- function(n, family, rho = NULL, theta = NULL, nu = 8) {
     },
     gumbel = , frank = {
       # Conditional inversion: draw u, then solve C(v | u) = w for v by
-      # bisection on the conditional CDF (vectorised over draws).
+      # bisection on the conditional CDF (vectorized over draws).
       u <- runif(n); w <- runif(n)
       cond_cdf <- if (family == "gumbel") {
         function(u, v) {
@@ -208,7 +208,7 @@ simulate_fit <- function(n, fit) {
 # bounds. Gaussian/Student-t CDFs are one-dimensional integrals of the
 # conditional CDF against the first margin; Archimedean CDFs are closed
 # form. Conditional exceedance P(V <= q | U <= q) = C(q, q) / q is the
-# joint-crash quantity reported in the case studies: under independence
+# joint lower-tail quantity reported in the case studies: under independence
 # it equals q, under comonotonicity it equals 1.
 
 copula_cdf <- function(u, v, family, rho = NULL, theta = NULL, nu = 8) {

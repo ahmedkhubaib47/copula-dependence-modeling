@@ -7,7 +7,7 @@
 #           (Rosenblatt) transforms under the tree-1 pair copulas.
 # Estimation is sequential (tree by tree) by Gaussian-copula MLE, and the
 # simplified-vine assumption is imposed: the conditional pair copula does
-# not depend on the realised value of u1 beyond the transforms.
+# not depend on the realized value of u1 beyond the transforms.
 #
 # With all-Gaussian pair copulas the C-vine is equivalent to a
 # trivariate Gaussian copula whose correlation matrix is built from the

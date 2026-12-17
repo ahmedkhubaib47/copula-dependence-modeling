@@ -5,7 +5,7 @@
 # intervals are reported for the parameter(s), implied Kendall tau,
 # tail-dependence coefficients, and conditional exceedance probabilities
 # at q = 0.05 and q = 0.10, so parameter uncertainty is translated into
-# the joint-crash quantities the case studies interpret.
+# the joint lower-tail quantities the case studies interpret.
 #
 # Scope: this is a pairs bootstrap conditional on the PIT values. It does
 # not propagate first-stage marginal estimation uncertainty, and it treats

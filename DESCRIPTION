@@ -1,0 +1,14 @@
+Package: copuladependence
+Title: Copula Dependence Modeling (Reconstruction)
+Version: 0.1.0
+Author: Ahmed Khubaib
+Description: Reconstructed implementation of copula-based dependence
+    modeling case studies for monthly financial returns, comparing
+    marginal distributions and five copula families by maximum
+    likelihood and AIC, with rolling dependence dynamics, conditional
+    joint lower-tail probabilities, a pre/post-2020 regime split,
+    bootstrap confidence intervals and a three-asset Gaussian C-vine.
+Depends: R (>= 4.0)
+Imports: jsonlite, stats
+License: All rights reserved
+Encoding: UTF-8

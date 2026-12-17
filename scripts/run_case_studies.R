@@ -21,7 +21,7 @@
 # Outputs: results/summary.md and figures in results/ (PNG + SVG).
 # Data: Yahoo Finance monthly adjusted close (cached in data/raw/).
 # If a pair download fails, that case study uses a documented simulation
-# and its results are labelled as simulated. If the NVDA download fails,
+# and its results are labeled as simulated. If the NVDA download fails,
 # the third asset falls back to CTAS (already cached for case study 2)
 # and the summary says so.
 
@@ -169,7 +169,7 @@ run_case_study <- function(case) {
          xlab = "", ylab = "Kendall tau",
          main = sprintf("%s / %s: rolling 60-month Kendall tau",
                         case$symbols[1L], case$symbols[2L]))
-    abline(h = cor(x, y, method = "kendall"), lty = 2, col = "grey40")
+    abline(h = cor(x, y, method = "kendall"), lty = 2, col = "gray40")
     abline(v = episodes$date, lty = 3, col = "firebrick")
     text(episodes$date, par("usr")[4L], labels = episodes$label,
          pos = 1, cex = 0.62, col = "firebrick")
@@ -178,11 +178,11 @@ run_case_study <- function(case) {
          xlab = "Window end month", ylab = "Empirical chi(0.10)",
          main = "Rolling empirical tail dependence (chi at q = 0.10)")
     lines(roll$date, roll$chi_upper, lwd = 2, col = "darkorange")
-    abline(h = 0.10, lty = 2, col = "grey40")
+    abline(h = 0.10, lty = 2, col = "gray40")
     abline(v = episodes$date, lty = 3, col = "firebrick")
     legend("topleft", legend = c("Lower tail", "Upper tail",
                                  "Independence (0.10)"),
-           col = c("firebrick", "darkorange", "grey40"),
+           col = c("firebrick", "darkorange", "gray40"),
            lty = c(1, 1, 2), lwd = 2, bty = "n", cex = 0.8)
   })
 
@@ -203,7 +203,7 @@ run_case_study <- function(case) {
                            case$symbols[1L], case$symbols[2L]),
             legend.text = rownames(cond_mat),
             args.legend = list(bty = "n", cex = 0.85), las = 2)
-    abline(h = c(0.05, 0.10), lty = 3, col = "grey40")
+    abline(h = c(0.05, 0.10), lty = 3, col = "gray40")
   })
 
   boot_param <- if (best$family %in% c("gaussian", "student_t")) "rho"
@@ -323,6 +323,13 @@ results <- lapply(case_studies, run_case_study)
 three <- run_three_asset()
 
 # ---- Summary -----------------------------------------------------------------
+# Display labels for internal family identifiers in the generated summary.
+family_label <- function(family) {
+  labels <- c(normal = "Normal", student_t = "Student-t",
+              skew_normal = "Skew-normal", gaussian = "Gaussian",
+              clayton = "Clayton", gumbel = "Gumbel", frank = "Frank")
+  unname(labels[family])
+}
 marginal_table <- function(res) {
   rows <- c()
   for (j in 1:2) {
@@ -330,7 +337,7 @@ marginal_table <- function(res) {
     for (fam in c("normal", "student_t", "skew_normal")) {
       f <- marg[[fam]]
       rows <- c(rows, sprintf("| %s | %s | %s | %.1f |%s",
-                              res$case$symbols[j], fam,
+                              res$case$symbols[j], family_label(fam),
                               marginal_params(f), f$aic,
                               if (identical(marg$best$family, fam))
                                 " **selected** |" else " |"))
@@ -342,7 +349,7 @@ marginal_table <- function(res) {
 copula_table <- function(fits) {
   vapply(fits, function(f) {
     sprintf("| %s | %s | %.2f | %.1f | %.3f | %.3f | %.3f |",
-            f$family, param_string(f), f$loglik, f$aic,
+            family_label(f$family), param_string(f), f$loglik, f$aic,
             f$kendall_tau_implied, f$tail_dep_lower, f$tail_dep_upper)
   }, character(1))
 }
@@ -392,7 +399,7 @@ conditional_lines <- function(res) {
   fam_names <- names(res$cond_rows$q05$model)
   sel05 <- res$cond_rows$q05$model[res$best$family]
   emp05 <- res$cond_rows$q05$empirical$conditional_rate
-  c("### Conditional exceedance probabilities (joint-crash risk)", "",
+  c("### Conditional exceedance probabilities (joint lower-tail risk)", "",
     sprintf(paste0("P(%s below its q-quantile | %s below its ",
                    "q-quantile). Model values are C(q, q)/q under each ",
                    "fitted copula; empirical values condition on the ",
@@ -401,7 +408,7 @@ conditional_lines <- function(res) {
             res$case$symbols[2L], res$case$symbols[1L],
             res$case$symbols[1L]), "",
     sprintf("| q | Empirical | %s | Independence |",
-            paste(fam_names, collapse = " | ")),
+            paste(family_label(fam_names), collapse = " | ")),
     sprintf("|---:|---:|%s---:|",
             paste(rep("---:|", length(fam_names)), collapse = "")),
     rows, "",
@@ -411,7 +418,7 @@ conditional_lines <- function(res) {
                    "values rest on %d conditioning months at q = 0.05, ",
                    "so they carry wide binomial uncertainty and should ",
                    "be read as orders of magnitude."),
-            emp05, emp05 / 0.05, res$best$family, sel05,
+            emp05, emp05 / 0.05, family_label(res$best$family), sel05,
             res$cond_rows$q05$empirical$n_condition), "",
     sprintf("Figure: `results/%s_conditional_exceedance.png` (SVG alongside).",
             res$case$slug), "")
@@ -423,7 +430,7 @@ regime_lines <- function(res) {
   rows <- vapply(fams, function(fam) {
     pre <- reg$pre$fits[[fam]]; post <- reg$post$fits[[fam]]
     sprintf("| %s | %s | %.1f | %.3f | %s | %.1f | %.3f |",
-            fam, param_string(pre), pre$aic, pre$kendall_tau_implied,
+            family_label(fam), param_string(pre), pre$aic, pre$kendall_tau_implied,
             param_string(post), post$aic, post$kendall_tau_implied)
   }, character(1))
   c("### Regime split: pre-2020 vs post-2020", "",
@@ -434,15 +441,15 @@ regime_lines <- function(res) {
                    "tau %.3f, best by AIC: %s. AIC is comparable across ",
                    "families within a regime only (sample sizes ",
                    "differ). The post-2020 regime has %d monthly ",
-                   "observations, so its parameters -- tail-dependence ",
-                   "parameters especially -- are imprecise; differences ",
+                   "observations, so its parameters — tail-dependence ",
+                   "parameters especially — are imprecise; differences ",
                    "are descriptive, not tested."),
             reg$pre$n, format(reg$pre$from, "%Y-%m"),
             format(reg$pre$to, "%Y-%m"), reg$pre$tau_empirical,
-            reg$pre$best$family,
+            family_label(reg$pre$best$family),
             reg$post$n, format(reg$post$from, "%Y-%m"),
             format(reg$post$to, "%Y-%m"), reg$post$tau_empirical,
-            reg$post$best$family, reg$post$n), "",
+            family_label(reg$post$best$family), reg$post$n), "",
     "| Copula | Pre-2020 params | Pre AIC | Pre implied tau | Post-2020 params | Post AIC | Post implied tau |",
     "|---|---|---:|---:|---|---:|---:|",
     rows, "")
@@ -463,7 +470,7 @@ bootstrap_lines <- function(res) {
             r$bootstrap_se)
   }, character(1))
   c(sprintf("### Bootstrap confidence intervals (%s copula)",
-            res$best$family), "",
+            family_label(res$best$family)), "",
     sprintf(paste0("Pairs bootstrap over PIT rows, B = %d replicates, ",
                    "%d failures, 95%% percentile intervals. Marginal ",
                    "estimation uncertainty is not propagated and months ",
@@ -495,7 +502,7 @@ for (res in results) {
     "| Copula | Parameters | Log-likelihood | AIC | Implied tau | Lower tail dep. | Upper tail dep. |",
     "|---|---|---:|---:|---:|---:|---:|",
     copula_table(res$fits), "",
-    sprintf("Selected copula by AIC: **%s**.", res$best$family), "",
+    sprintf("Selected copula by AIC: **%s**.", family_label(res$best$family)), "",
     "### Joint exceedances: empirical vs simulated", "",
     "Simulated from the selected copula and selected marginals",
     "(100,000 draws).", "",
@@ -514,11 +521,11 @@ if (!is.null(three)) {
   pair_rows <- vapply(three$pairwise, function(p) {
     sprintf("| %s / %s | %.3f | %s | %s | %.1f | %.3f |",
             p$symbols[1L], p$symbols[2L], p$tau_empirical,
-            p$best$family, param_string(p$best), p$best$aic,
+            family_label(p$best$family), param_string(p$best), p$best$aic,
             p$best$kendall_tau_implied)
   }, character(1))
   marg_rows <- vapply(three$symbols, function(s) {
-    sprintf("| %s | %s | %s |", s, three$margs[[s]]$best$family,
+    sprintf("| %s | %s | %s |", s, family_label(three$margs[[s]]$best$family),
             marginal_params(three$margs[[s]]$best))
   }, character(1))
   lines <- c(lines,
@@ -561,8 +568,9 @@ if (!is.null(three)) {
     "empirical counts in parentheses.", "",
     "| Event | Empirical | Vine simulated |",
     "|---|---:|---:|",
-    sprintf("| %s | %.4f (%d month(s)) | %.4f |", three$joint$event,
+    sprintf("| %s | %.4f (%d %s) | %.4f |", three$joint$event,
             three$joint$empirical, three$joint$empirical_count,
+            ifelse(three$joint$empirical_count == 1L, "month", "months"),
             three$joint$simulated), "",
     sprintf("Figure: `results/%s_vine.png` (SVG alongside).",
             three$slug), "")

@@ -1,10 +1,9 @@
 # Monthly price acquisition with a documented simulation fallback.
 #
-# Primary source: Yahoo Finance chart API (monthly adjusted close). Stooq
-# was attempted during reconstruction but its download endpoint presented
-# a JavaScript browser check. Prices are cached under data/raw/
+# Primary source: Yahoo Finance chart API (monthly adjusted close).
+# Prices are cached under data/raw/
 # (git-ignored). If a download fails, monthly returns are simulated from a
-# documented copula/marginal specification and results are labelled as
+# documented copula/marginal specification and results are labeled as
 # simulated.
 
 #' Download adjusted prices for one symbol from Yahoo Finance

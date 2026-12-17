@@ -81,7 +81,7 @@ check("Upper conditional exceedance under independence = 1 - q",
 check("Upper conditional exceedance under comonotonicity = 1",
       near(conditional_exceedance_upper(0.95, "comonotonic"), 1, 1e-12))
 # At matched Kendall tau = 0.38, Clayton (lower tail dependence) must give
-# a higher joint-crash conditional probability than Gaussian (none).
+# a higher joint lower-tail conditional probability than Gaussian (none).
 tau0 <- 0.38
 ce_clayton <- conditional_exceedance(0.05, "clayton",
                                      theta = 2 * tau0 / (1 - tau0))
@@ -89,7 +89,7 @@ ce_gaussian <- conditional_exceedance(0.05, "gaussian",
                                       rho = sin(pi * tau0 / 2))
 cat(sprintf("Cond. exceedance q=0.05 at tau=0.38: Clayton %.3f, Gaussian %.3f\n",
             ce_clayton, ce_gaussian))
-check("Clayton joint-crash probability exceeds Gaussian at matched tau",
+check("Clayton joint lower-tail probability exceeds Gaussian at matched tau",
       ce_clayton > ce_gaussian + 0.05)
 # Gumbel asymmetry: upper-tail conditional exceedance exceeds lower-tail.
 check("Gumbel upper exceedance exceeds lower at symmetric levels",
@@ -115,7 +115,7 @@ roll_ind <- rolling_dependence(dates, rnorm(239L), rnorm(239L),
                                window = 60L)
 cat(sprintf("Rolling tau under independence: mean %.3f, range [%.3f, %.3f]\n",
             mean(roll_ind$tau), min(roll_ind$tau), max(roll_ind$tau)))
-check("Rolling tau centred near 0 under independence",
+check("Rolling tau centered near 0 under independence",
       abs(mean(roll_ind$tau)) < 0.08)
 check("Empirical chi under independence near q on average",
       abs(mean(roll_ind$chi_lower) - 0.10) < 0.08)
