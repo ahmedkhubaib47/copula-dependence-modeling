@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "Copula Dependence Modeling"
+abstract: "This repository presents case studies in copula-based dependence modeling for monthly financial returns (Yahoo Finance monthly adjusted close, February 2007 to December 2026, 239 monthly percentage log returns), comparing marginal distributions and five copula families under a common maximum-likelihood and AIC framework, extended with rolling dependence dynamics, conditional joint lower-tail probabilities, a pre/post-2020 regime split, bootstrap confidence intervals, and a three-asset Gaussian C-vine."
+authors:
+  - given-names: Ahmed
+    family-names: Khubaib
+version: "0.1.0"
+date-released: "2026-12-17"
+keywords:
+  - copula
+  - dependence modeling
+  - tail dependence
+  - vine copula
+  - financial returns
