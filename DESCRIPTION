@@ -10,5 +10,5 @@ Description: Reconstructed implementation of copula-based dependence
     bootstrap confidence intervals and a three-asset Gaussian C-vine.
 Depends: R (>= 4.0)
 Imports: jsonlite, stats
-License: All rights reserved
+License: MIT + file LICENSE
 Encoding: UTF-8
